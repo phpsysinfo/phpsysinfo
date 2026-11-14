@@ -52,7 +52,7 @@ foreach ($filemaskarray as $filemask) {
 
 if ($noosrelease) {
 	$filename="/usr/lib/os-release";
-	if (!is_dir($filename)) {
+	if (is_file($filename)) {
 		echo "----------".$filename."----------\n";
 		echo $contents=file_get_contents($filename);
 		if ((strlen($contents)>0)&&(substr($contents, -1)!="\n")) {
