@@ -37,20 +37,21 @@ class SNMPPInfo extends PSI_Plugin
 				if (defined('PSI_PLUGIN_SNMPPINFO_DEVICES') && is_string(PSI_PLUGIN_SNMPPINFO_DEVICES)) {
 					$printers = CommonFunctions::splitCommaList(PSI_PLUGIN_SNMPPINFO_DEVICES);
 					foreach ($printers as $printer) {
-						CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$printer." .1.3.6.1.2.1.1.5", $buffer, PSI_DEBUG);
+						$safe_printer = escapeshellarg(trim($printer));
+						CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$safe_printer." .1.3.6.1.2.1.1.5", $buffer, PSI_DEBUG);
 						if (strlen($buffer) > 0) {
 							$this->_filecontent[$printer] = $buffer;
 
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$printer." .1.3.6.1.4.1.367.3.2.1.2.24.1.1", $buffer1, false);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$safe_printer." .1.3.6.1.4.1.367.3.2.1.2.24.1.1", $buffer1, false);
 							if (strlen($buffer1) > 0) {
 							   $this->_filecontent[$printer] .= "\n".$buffer1;
 							}
 
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$printer." .1.3.6.1.2.1.43.11.1.1", $buffer2, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$safe_printer." .1.3.6.1.2.1.43.11.1.1", $buffer2, PSI_DEBUG);
 							if (strlen($buffer2) > 0) {
 							   $this->_filecontent[$printer] .= "\n".$buffer2;
 							}
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$printer." .1.3.6.1.2.1.43.18.1.1", $buffer3, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$safe_printer." .1.3.6.1.2.1.43.18.1.1", $buffer3, PSI_DEBUG);
 							if (strlen($buffer3) > 0) {
 							   $this->_filecontent[$printer] .= "\n".$buffer3;
 							}
