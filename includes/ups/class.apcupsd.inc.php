@@ -64,7 +64,7 @@ class Apcupsd extends UPS
 				$upses = CommonFunctions::splitCommaList(PSI_UPS_APCUPSD_LIST);
 				foreach ($upses as $ups) {
 					$temp = "";
-					CommonFunctions::executeProgram('apcaccess', 'status '.trim($ups), $temp);
+					CommonFunctions::executeProgram('apcaccess', 'status '.escapeshellarg(trim($ups)), $temp);
 					if (! empty($temp)) {
 						$this->_output[] = $temp;
 					}

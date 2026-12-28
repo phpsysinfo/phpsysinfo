@@ -64,21 +64,22 @@ class SNMPups extends UPS
 					$upses = CommonFunctions::splitCommaList(PSI_UPS_SNMPUPS_LIST);
 					foreach ($upses as $ups) {
 						$buffer = "";
-						CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$ups." .1.3.6.1.4.1.318.1.1.1.1", $buffer, PSI_DEBUG);
+						$escaped_ups = escapeshellarg(trim($ups));
+						CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$escaped_ups." .1.3.6.1.4.1.318.1.1.1.1", $buffer, PSI_DEBUG);
 						if (strlen($buffer) > 0) {
 							$this->_output[$ups] = $buffer;
 							$buffer = "";
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$ups." .1.3.6.1.4.1.318.1.1.1.2", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$escaped_ups." .1.3.6.1.4.1.318.1.1.1.2", $buffer, PSI_DEBUG);
 							if (strlen($buffer) > 0) {
 								$this->_output[$ups] .=  "\n".$buffer;
 							}
 							$buffer = "";
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$ups." .1.3.6.1.4.1.318.1.1.1.3", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$escaped_ups." .1.3.6.1.4.1.318.1.1.1.3", $buffer, PSI_DEBUG);
 							if (strlen($buffer) > 0) {
 								$this->_output[$ups] .=  "\n".$buffer;
 							}
 							$buffer = "";
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$ups." .1.3.6.1.4.1.318.1.1.1.4", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$escaped_ups." .1.3.6.1.4.1.318.1.1.1.4", $buffer, PSI_DEBUG);
 							if (strlen($buffer) > 0) {
 								$this->_output[$ups] .=  "\n".$buffer;
 							}

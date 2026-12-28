@@ -64,12 +64,18 @@ class Nut extends UPS
 			if (defined('PSI_UPS_NUT_LIST') && is_string(PSI_UPS_NUT_LIST)) {
 				$upses = CommonFunctions::splitCommaList(PSI_UPS_NUT_LIST);
 				foreach ($upses as $ups) {
-					CommonFunctions::executeProgram('upsc', '-l '.trim($ups), $output, PSI_DEBUG);
+					$ups = trim($ups);
+					CommonFunctions::executeProgram('upsc', '-l '.escapeshellarg($ups), $output, PSI_DEBUG);
 					$ups_names = preg_split("/\n/", $output, -1, PREG_SPLIT_NO_EMPTY);
 					foreach ($ups_names as $ups_name) {
-						$upsname = trim($ups_name).'@'.trim($ups);
+						$ups_name = trim($ups_name);
+						if (!preg_match('/^[A-Za-z0-9_.-]+$/', $ups_name)) {
+							$this->error->addWarning('NUT: invalid UPS name ignored');
+							continue;
+						}
+						$upsname = $ups_name.'@'.$ups;
 						$temp = "";
-						CommonFunctions::executeProgram('upsc', $upsname, $temp, PSI_DEBUG);
+						CommonFunctions::executeProgram('upsc', escapeshellarg($upsname), $temp, PSI_DEBUG);
 						if (! empty($temp)) {
 							$this->_output[$upsname] = $temp;
 						}
@@ -83,10 +89,15 @@ class Nut extends UPS
 				}
 				$ups_names = preg_split("/\n/", $output, -1, PREG_SPLIT_NO_EMPTY);
 				foreach ($ups_names as $ups_name) {
+					$ups_name = trim($ups_name);
+					if (!preg_match('/^[A-Za-z0-9_.-]+$/', $ups_name)) {
+						$this->error->addWarning('NUT: invalid UPS name ignored');
+						continue;
+					}
 					$temp = "";
-					CommonFunctions::executeProgram('upsc', trim($ups_name), $temp, PSI_DEBUG);
+					CommonFunctions::executeProgram('upsc', escapeshellarg($ups_name), $temp, PSI_DEBUG);
 					if (! empty($temp)) {
-						$this->_output[trim($ups_name)] = $temp;
+						$this->_output[$ups_name] = $temp;
 					}
 				}
 			}
