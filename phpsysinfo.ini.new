@@ -60,6 +60,14 @@ TRUSTED_PROXIES=false
 ;
 ;JSONP=false
 
+; Allowed origin for CORS (Access-Control-Allow-Origin header in xml.php)
+; Disabled by default for security reasons.
+; Example : CORS_ORIGIN="https://example.com"
+;           CORS_ORIGIN="*" //allow all origins
+;           CORS_ORIGIN=false //disable CORS header (default)
+;
+;CORS_ORIGIN=false
+
 ; List of sudo commands
 ; Example : SUDO_COMMANDS="iptables-save" //execute "sudo iptables-save" instead "iptables-save"
 ;           SUDO_COMMANDS=false //no sudo commands

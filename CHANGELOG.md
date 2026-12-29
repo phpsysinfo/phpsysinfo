@@ -6,8 +6,13 @@ http://phpsysinfo.github.io/phpsysinfo/
 phpSysInfo 3.4.8
 ----------------
 
+ - [NEW] CORS_ORIGIN option to control Access-Control-Allow-Origin header
  - [NEW] WINNT_DISABLE_EXECUTE option
+ 
+ - [FIX] Fixed command injection in NUT UPS plugin and hardened UPS shell arguments (apcaccess, upsc, snmpwalk)
 
+ - [UPD] Hardened shell arguments in plugins (pingtest, psstatus, raid, smart, snmppinfo)
+ - [UPD] Added strict input validation for plugin and JSONP callback parameters in xml.php
  - [UPD] Read /usr/lib/os-release as an alternative to /etc/os-release on Linux
 
 phpSysInfo 3.4.7
