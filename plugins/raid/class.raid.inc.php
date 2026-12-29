@@ -149,7 +149,7 @@ class Raid extends PSI_Plugin
 					$devices = CommonFunctions::splitCommaList(PSI_PLUGIN_RAID_IDRAC_DEVICES);
 					if (strtolower(PSI_PLUGIN_RAID_ACCESS)=="command") {
 						foreach ($devices as $device) {
-							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".$device." .1.3.6.1.4.1.674.10892.5.5.1.20", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("snmpwalk", "-Ona -c public -v 1 -t ".PSI_SNMP_TIMEOUT_INT." -r ".PSI_SNMP_RETRY_INT." ".escapeshellarg(trim($device))." .1.3.6.1.4.1.674.10892.5.5.1.20", $buffer, PSI_DEBUG);
 							if (strlen($buffer) > 0) {
 								$this->_filecontent['idrac'][$device] = $buffer;
 							}

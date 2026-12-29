@@ -60,11 +60,26 @@ TRUSTED_PROXIES=false
 ;
 ;JSONP=false
 
+; Allowed origin for CORS (Access-Control-Allow-Origin header in xml.php)
+; Disabled by default for security reasons.
+; Example : CORS_ORIGIN="https://example.com"
+;           CORS_ORIGIN="*" //allow all origins
+;           CORS_ORIGIN=false //disable CORS header (default)
+;
+;CORS_ORIGIN=false
+
 ; List of sudo commands
 ; Example : SUDO_COMMANDS="iptables-save" //execute "sudo iptables-save" instead "iptables-save"
 ;           SUDO_COMMANDS=false //no sudo commands
 ;
 SUDO_COMMANDS=false
+
+; Windows only: disable execution of external programs
+; (use if commands like quser hang or are slow)
+; - false - execute (default)
+; - true - do not execute
+;
+;WINNT_DISABLE_EXECUTE=false
 
 ; Order of data blocks
 ; Example : BLOCKS="vitals,hardware,memory,filesystem,network,voltage,current,temperature,fans,power,other,ups" or BLOCKS=true //default order
@@ -109,6 +124,9 @@ BLOCKS=true
 ;
 ; Additional SSH options
 ; Example : SSH_ADD_OPTIONS="KexAlgorithms=+diffie-hellman-group1-sha1,HostKeyAlgorithms=+ssh-dss,Ciphers=+3des-cbc"
+; Note    : StrictHostKeyChecking=yes is enforced by default. Add the host key to system-wide known_hosts
+;           (e.g. /etc/ssh/ssh_known_hosts) or specify options here, e.g. "UserKnownHostsFile=/path/to/known_hosts"
+;           or "StrictHostKeyChecking=no,UserKnownHostsFile=/dev/null" (insecure).
 ;
 ;SSH_ADD_OPTIONS=""
 

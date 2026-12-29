@@ -59,7 +59,7 @@ class PingTest extends PSI_Plugin
 					}
 				}
 				foreach ($addresses as $address) {
-					CommonFunctions::executeProgram("ping".((strpos($address, ':') === false)?'':((PHP_OS != 'WINNT')?'6':'')), $params." ".$address, $buffer, PSI_DEBUG);
+					CommonFunctions::executeProgram("ping".((strpos($address, ':') === false)?'':((PHP_OS != 'WINNT')?'6':'')), $params." ".escapeshellarg(trim($address)), $buffer, PSI_DEBUG);
 					if ((strlen($buffer) > 0) && preg_match("/[=<]([\d\.]+)\s*ms/", $buffer, $tmpout)) {
 						$this->_filecontent[] = array($address, $tmpout[1]);
 					}

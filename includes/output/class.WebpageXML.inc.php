@@ -64,7 +64,7 @@ class WebpageXML extends Output implements PSI_Interface_Output
 			if ((PSI_OS == 'Linux') && defined('PSI_SSH_HOSTNAME') && defined('PSI_SSH_USER') && defined('PSI_SSH_PASSWORD')) {
 				$fgthost = preg_split("/:/", PSI_SSH_HOSTNAME, -1, PREG_SPLIT_NO_EMPTY);
 				define('PSI_EMU_HOSTNAME', trim($fgthost[0]));
-				if (isset($fgthost[1]) && (trim($fgthost[1] !== ''))) {
+				if (isset($fgthost[1]) && (trim($fgthost[1]) !== '')) {
 					define('PSI_EMU_PORT', trim($fgthost[1]));
 				} else {
 					define('PSI_EMU_PORT', 22);
@@ -155,7 +155,7 @@ class WebpageXML extends Output implements PSI_Interface_Output
 				if ((PSI_OS == 'Linux') && defined('PSI_PLUGIN_'.$plugname.'_SSH_HOSTNAME') && defined('PSI_PLUGIN_'.$plugname.'_SSH_USER') && defined('PSI_PLUGIN_'.$plugname.'_SSH_PASSWORD')) {
 					$fgthost = preg_split("/:/", constant('PSI_PLUGIN_'.$plugname.'_SSH_HOSTNAME'), -1, PREG_SPLIT_NO_EMPTY);
 					define('PSI_EMU_HOSTNAME', trim($fgthost[0]));
-					if (isset($fgthost[1]) && (trim($fgthost[1] !== ''))) {
+					if (isset($fgthost[1]) && (trim($fgthost[1]) !== '')) {
 						define('PSI_EMU_PORT', trim($fgthost[1]));
 					} else {
 						define('PSI_EMU_PORT', 22);
@@ -180,7 +180,7 @@ class WebpageXML extends Output implements PSI_Interface_Output
 				} elseif ((PSI_OS == 'Linux') && defined('PSI_SSH_HOSTNAME') && defined('PSI_SSH_USER') && defined('PSI_SSH_PASSWORD')) {
 					$fgthost = preg_split("/:/", PSI_SSH_HOSTNAME, -1, PREG_SPLIT_NO_EMPTY);
 					define('PSI_EMU_HOSTNAME', trim($fgthost[0]));
-					if (isset($fgthost[1]) && (trim($fgthost[1] !== ''))) {
+					if (isset($fgthost[1]) && (trim($fgthost[1]) !== '')) {
 						define('PSI_EMU_PORT', trim($fgthost[1]));
 					} else {
 						define('PSI_EMU_PORT', 22);

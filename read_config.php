@@ -189,7 +189,7 @@ if (!defined('PSI_CONFIG_FILE')) {
 							define('PSI_UNAMEO', $unameo0); // is Android on Termux
 						}
 						if ((PSI_ROOT_FILESYSTEM === '') && !defined('PSI_MODE_POPEN')) { //if not overloaded in phpsysinfo.ini
-							if (!function_exists("proc_open")) { //proc_open function test by executing 'pwd' bbbmand
+							if (!function_exists("proc_open")) { //proc_open function test by executing 'pwd' command
 								define('PSI_MODE_POPEN', true); //use popen() function - no stderr error handling (but with problems with timeout)
 							} else {
 								$out = '';
@@ -206,7 +206,7 @@ if (!defined('PSI_CONFIG_FILE')) {
 									while (!(feof($pipes[1]) && feof($pipes[2]))) {
 										$read = array($pipes[1], $pipes[2]);
 
-										$n = stream_select($read, $w, $e, 5);
+										$n = stream_select($read, $w, $e, 3);
 
 										if (($n === false) || ($n === 0)) {
 											break;
@@ -299,7 +299,7 @@ if (!defined('PSI_CONFIG_FILE')) {
 					}
 				}
 			}
-		} elseif ((PHP_OS == 'Darwin') || (defined('PSI_OS') && (PSI_OS == 'Darwin'))){
+		} elseif ((PHP_OS == 'Darwin') || (defined('PSI_OS') && (PSI_OS == 'Darwin'))) {
 			if (!defined('PSI_SYSTEM_LANG') //if not overloaded in phpsysinfo.ini
 				&& (PSI_ROOT_FILESYSTEM === '') && function_exists('exec') && @exec('defaults read /Library/Preferences/.GlobalPreferences AppleLocale 2>/dev/null', $lines)) {
 				$lang = "";
@@ -312,6 +312,13 @@ if (!defined('PSI_CONFIG_FILE')) {
 					$lang = 'Unknown';
 				}
 				define('PSI_SYSTEM_LANG', $lang.' ('.$lines[0].')');
+			}
+		} elseif (PHP_OS == 'WINNT') {
+			if (!defined('PSI_MODE_SOCKET')) { //if not overloaded in phpsysinfo.ini
+				define('PSI_MODE_SOCKET',
+					version_compare(PHP_VERSION, '7.4.0', '>=')
+					&& !(defined('PSI_MODE_POPEN') && PSI_MODE_POPEN)
+				);
 			}
 		}
 	}

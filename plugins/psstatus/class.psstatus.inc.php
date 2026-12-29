@@ -89,14 +89,14 @@ class PSStatus extends PSI_Plugin
 				} elseif ((PSI_OS != 'WINNT') && (!defined('PSI_EMU_HOSTNAME') || defined('PSI_EMU_PORT'))) {
 					if (defined('PSI_PLUGIN_PSSTATUS_USE_REGEX') && PSI_PLUGIN_PSSTATUS_USE_REGEX) {
 						foreach ($processes as $process) {
-							CommonFunctions::executeProgram("pgrep", "-n -x \"".$process."\"", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("pgrep", "-n -x ".escapeshellarg($process), $buffer, PSI_DEBUG);
 							if (!empty($buffer)) {
 								$this->_filecontent[] = array($process, $buffer);
 							}
 						}
 					} else {
 						foreach ($processes as $process) {
-							CommonFunctions::executeProgram("pidof", "-s -x \"".$process."\"", $buffer, PSI_DEBUG);
+							CommonFunctions::executeProgram("pidof", "-s -x ".escapeshellarg($process), $buffer, PSI_DEBUG);
 							if (!empty($buffer)) {
 								$this->_filecontent[] = array($process, $buffer);
 							}

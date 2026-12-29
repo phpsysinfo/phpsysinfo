@@ -32,6 +32,11 @@ class CommonFunctions
 	 */
 	private static $_dmimd = null;
 
+	/**
+	 * null = not tested yet, true = output can be read, false = stalled
+	 */
+	private static $_execOk = null;
+
 	private static function _parse_log_file($string)
 	{
 		if (defined('PSI_LOG') && is_string(PSI_LOG) && (strlen(PSI_LOG)>0) && ((substr(PSI_LOG, 0, 1)=="-") || (substr(PSI_LOG, 0, 1)=="+"))) {
@@ -53,6 +58,69 @@ class CommonFunctions
 				}
 			}
 		}
+
+		return false;
+	}
+
+	/**
+	 * Descriptor specification for proc_open().
+	 * Windows: sockets instead of anonymous pipes (pipes can deadlock with
+	 * stream_select() under Apache). Other systems: ordinary pipes.
+	 * Not used in PSI_MODE_POPEN (popen() has no descriptors).
+	 *
+	 * @return array
+	 */
+	private static function _descriptorSpec()
+	{
+		if (defined('PSI_MODE_SOCKET') && PSI_MODE_SOCKET) {
+			return array(0=>array('socket'), 1=>array('socket'), 2=>array('socket'));
+		} else {
+			return array(0=>array('pipe', 'r'), 1=>array('pipe', 'w'), 2=>array('pipe', 'w'));
+		}
+	}
+
+	/**
+	 * One-time probe (max 3 s): can PHP see a program's output at all?
+	 * Returns true if the pipe layer looks stalled.
+ 	*/
+	private static function _execStalled()
+	{
+		if ((PSI_OS != 'WINNT') || (defined('PSI_MODE_POPEN') && PSI_MODE_POPEN)) {
+			return false;
+		}
+		if (self::$_execOk !== null) {
+			return !self::$_execOk;
+		}
+		self::$_execOk = true; // assume OK unless proven otherwise
+
+		$prog = self::_findProgram('hostname'); // exists on every Windows edition, also Home
+		if (!$prog) {
+			return false;
+		}
+		if (preg_match('/\s/', $prog)) {
+			$prog = '"'.$prog.'"';
+		}
+
+		$pipes = array();
+		$process = @proc_open($prog, self::_descriptorSpec(), $pipes);
+		if (!is_resource($process)) {
+			return false;
+		}
+		$read = array($pipes[1], $pipes[2]);
+		$w = null;
+		$e = null;
+		$n = @stream_select($read, $w, $e, 3);
+		fclose($pipes[0]);
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+		if ($n === 0) {
+			proc_terminate($process); // proc_close can hang on a stalled process
+			self::$_execOk = false;
+			PSI_Error::singleton()->addError('executeProgram', 'program output could not be read (stream_select timeout); external programs are skipped. If this repeats, set WINNT_DISABLE_EXECUTE=true in phpsysinfo.ini');
+
+			return true;
+		}
+		proc_close($process);
 
 		return false;
 	}
@@ -109,15 +177,18 @@ class CommonFunctions
 
 		$exceptPath = "";
 		if ((PSI_OS == 'WINNT') && self::readenv('WinDir', $windir)) {
-			foreach ($arrPath as $strPath) {
-				if ((strtolower($strPath) == strtolower($windir)."\\system32") && is_dir($windir."\\SysWOW64")) {
-					if (is_dir($windir."\\sysnative\\drivers")) { // or strlen(decbin(~0)) == 32; is_dir($windir."\\sysnative") sometimes does not work
-						$exceptPath = $windir."\\sysnative"; //32-bit PHP on 64-bit Windows
-					} else {
-						$exceptPath = $windir."\\SysWOW64"; //64-bit PHP on 64-bit Windows
+			if (is_dir($windir."\\SysWOW64")) {
+				$system32 = strtolower($windir)."\\system32";
+				foreach ($arrPath as $strPath) {
+					if (strtolower($strPath) == $system32) {
+						if (is_dir($windir."\\sysnative\\drivers")) { // or strlen(decbin(~0)) == 32; is_dir($windir."\\sysnative") sometimes does not work
+							$exceptPath = $windir."\\sysnative"; //32-bit PHP on 64-bit Windows
+						} else {
+							$exceptPath = $windir."\\SysWOW64"; //64-bit PHP on 64-bit Windows
+						}
+						array_push($arrPath, $exceptPath);
+						break;
 					}
-					array_push($arrPath, $exceptPath);
-					break;
 				}
 			}
 		} elseif (PSI_OS == 'Android') {
@@ -163,7 +234,9 @@ class CommonFunctions
 	 */
 	public static function executeProgram($strProgramname, $strArguments, &$strBuffer, $booErrorRep = true, $timeout = PSI_EXEC_TIMEOUT_INT, $separator = '', $utf16 = false)
 	{
-		if (PSI_ROOT_FILESYSTEM !== '') { // disabled if ROOTFS defined
+		if ((PSI_ROOT_FILESYSTEM !== '') || // disabled if ROOTFS defined
+		    ((PSI_OS == 'WINNT') && defined('PSI_WINNT_DISABLE_EXECUTE') && PSI_WINNT_DISABLE_EXECUTE)) {
+			$strBuffer = '';
 
 			return false;
 		}
@@ -202,10 +275,13 @@ class CommonFunctions
 			$strSet = '';
 			$strProgramname = 'sshpass';
 			$strOptions = '';
+			$safe_timeout = max(intval($timeout), 1);
+			$safe_target = escapeshellarg(PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME);
+			$safe_port = escapeshellarg((string)PSI_EMU_PORT);
 			if (defined('PSI_EMU_ADD_OPTIONS') && is_string(PSI_EMU_ADD_OPTIONS)) {
 				$arrParams = CommonFunctions::splitCommaList(PSI_EMU_ADD_OPTIONS);
 				foreach ($arrParams as $Params) if (preg_match('/(\S+)\s*\=\s*(\S+)/', $Params, $obuf)) {
-					$strOptions = $strOptions.'-o '.$obuf[1].'='.$obuf[2].' ';
+					$strOptions = $strOptions.'-o '.escapeshellarg($obuf[1].'='.$obuf[2]).' ';
 				}
 			}
 			if (defined('PSI_EMU_ADD_PATHS') && is_string(PSI_EMU_ADD_PATHS)) {
@@ -218,15 +294,15 @@ class CommonFunctions
 					}
 				}
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT.' "PATH=\''.$PathStr.':$PATH\' '.$strAll.'"' ;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port.' '.escapeshellarg('PATH="'.$PathStr.':$PATH" '.$strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port;
 				}
 			} else {
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT.' "'.$strAll.'"' ;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port.' '.escapeshellarg($strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port;
 				}
 			}
 			$externally = true;
@@ -301,8 +377,13 @@ class CommonFunctions
 
 		$strBuffer = '';
 		$strError = '';
+
+		if (!$externally && self::_execStalled()) {
+			return false;
+		}
+
 		$pipes = array();
-		$descriptorspec = array(0=>array("pipe", "r"), 1=>array("pipe", "w"), 2=>array("pipe", "w"));
+		$descriptorspec = self::_descriptorSpec();
 		if ($externally) {
 			putenv('SSHPASS='.PSI_EMU_PASSWORD);
 		}

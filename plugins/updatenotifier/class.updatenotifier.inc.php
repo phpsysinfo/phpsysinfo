@@ -50,7 +50,7 @@ class UpdateNotifier extends PSI_Plugin
 				}
 			} else { //if (defined('PSI_EMU_PORT')
 				if (defined('PSI_PLUGIN_UPDATENOTIFIER_FILE') && is_string(PSI_PLUGIN_UPDATENOTIFIER_FILE)) {
-					CommonFunctions::executeProgram('cat', PSI_PLUGIN_UPDATENOTIFIER_FILE, $buffer_info);
+					CommonFunctions::executeProgram('cat', escapeshellarg(trim(PSI_PLUGIN_UPDATENOTIFIER_FILE)), $buffer_info);
 				} else {
 					CommonFunctions::executeProgram('cat', "/var/lib/update-notifier/updates-available", $buffer_info);
 				}

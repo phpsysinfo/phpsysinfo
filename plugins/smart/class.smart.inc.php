@@ -135,13 +135,13 @@ class SMART extends PSI_Plugin
 					if (preg_match("/\s*\(([^\(\(]*)\)\s*(.*)/", $disk, $devdisk)) {
 						$diskname = trim($devdisk[2]);
 						if (trim($devdisk[1]) != "") {
-							$diskdev = "--device ".preg_replace('/\./', ',', trim($devdisk[1]));
+							$diskdev = "--device ".escapeshellarg(preg_replace('/\./', ',', trim($devdisk[1])))." ";
 						}
 					} else {
 						$diskname = trim($disk);
 					}
 					$buffer = "";
-					if ((trim($diskname) != "") && (CommonFunctions::executeProgram('smartctl', '--all'.' '.$diskdev.' '.$diskname, $buffer, PSI_DEBUG))) {
+					if ((trim($diskname) != "") && (CommonFunctions::executeProgram('smartctl', '--all '.$diskdev.escapeshellarg($diskname), $buffer, PSI_DEBUG))) {
 						$this->_filecontent[trim($disk)] = $buffer;
 					}
 				}
