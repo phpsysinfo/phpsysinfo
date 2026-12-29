@@ -56,7 +56,7 @@ class Docker extends PSI_Plugin
 					$result[$i]['MemoryUsed'] = 1024*1024*1024*1024*$tmpbuf[1];
 					break;
 				case 'PiB':
-					$result[$i]['MemoryUsed'] = 1024*1024*1024*1024*1025*$tmpbuf[1];
+					$result[$i]['MemoryUsed'] = 1024*1024*1024*1024*1024*$tmpbuf[1];
 				}
 				switch ($tmpbuf[4]) {
 				case 'B':
