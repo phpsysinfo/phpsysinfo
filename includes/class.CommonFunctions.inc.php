@@ -294,15 +294,15 @@ class CommonFunctions
 					}
 				}
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port.' '.escapeshellarg('PATH="'.$PathStr.':$PATH" '.$strAll);
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port.' '.escapeshellarg('PATH="'.$PathStr.':$PATH" '.$strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port;
 				}
 			} else {
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port.' '.escapeshellarg($strAll);
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port.' '.escapeshellarg($strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=yes '.$safe_target.' -p '.$safe_port;
 				}
 			}
 			$externally = true;

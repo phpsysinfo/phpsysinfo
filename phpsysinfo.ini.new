@@ -124,6 +124,9 @@ BLOCKS=true
 ;
 ; Additional SSH options
 ; Example : SSH_ADD_OPTIONS="KexAlgorithms=+diffie-hellman-group1-sha1,HostKeyAlgorithms=+ssh-dss,Ciphers=+3des-cbc"
+; Note    : StrictHostKeyChecking=yes is enforced by default. Add the host key to system-wide known_hosts
+;           (e.g. /etc/ssh/ssh_known_hosts) or specify options here, e.g. "UserKnownHostsFile=/path/to/known_hosts"
+;           or "StrictHostKeyChecking=no,UserKnownHostsFile=/dev/null" (insecure).
 ;
 ;SSH_ADD_OPTIONS=""
 

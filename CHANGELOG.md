@@ -11,6 +11,7 @@ phpSysInfo 3.4.8
  
  - [FIX] Fixed command injection in NUT UPS plugin and hardened UPS shell arguments (apcaccess, upsc, snmpwalk)
  - [FIX] Fixed incorrect parenthesis in trim() when parsing SSH port in WebpageXML
+ - [FIX] Enforce StrictHostKeyChecking=yes by default for SSH connections instead of skipping host key verification (reported by Chris Purcell, L3Digital LLC)
  
  - [UPD] Hardened SSH shell arguments in CommonFunctions::executeProgram()
  - [UPD] Hardened file path shell argument in UpdateNotifier plugin
