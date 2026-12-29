@@ -275,10 +275,13 @@ class CommonFunctions
 			$strSet = '';
 			$strProgramname = 'sshpass';
 			$strOptions = '';
+			$safe_timeout = max(intval($timeout), 1);
+			$safe_target = escapeshellarg(PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME);
+			$safe_port = escapeshellarg((string)PSI_EMU_PORT);
 			if (defined('PSI_EMU_ADD_OPTIONS') && is_string(PSI_EMU_ADD_OPTIONS)) {
 				$arrParams = CommonFunctions::splitCommaList(PSI_EMU_ADD_OPTIONS);
 				foreach ($arrParams as $Params) if (preg_match('/(\S+)\s*\=\s*(\S+)/', $Params, $obuf)) {
-					$strOptions = $strOptions.'-o '.$obuf[1].'='.$obuf[2].' ';
+					$strOptions = $strOptions.'-o '.escapeshellarg($obuf[1].'='.$obuf[2]).' ';
 				}
 			}
 			if (defined('PSI_EMU_ADD_PATHS') && is_string(PSI_EMU_ADD_PATHS)) {
@@ -291,15 +294,15 @@ class CommonFunctions
 					}
 				}
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT.' "PATH=\''.$PathStr.':$PATH\' '.$strAll.'"' ;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port.' '.escapeshellarg('PATH="'.$PathStr.':$PATH" '.$strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port;
 				}
 			} else {
 				if ($separator === '') {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT.' "'.$strAll.'"' ;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port.' '.escapeshellarg($strAll);
 				} else {
-					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.PSI_EMU_USER.'@'.PSI_EMU_HOSTNAME.' -p '.PSI_EMU_PORT;
+					$strArguments = '-e ssh -Tq '.$strOptions.'-o ConnectTimeout='.$safe_timeout.' -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '.$safe_target.' -p '.$safe_port;
 				}
 			}
 			$externally = true;
